@@ -1,0 +1,16 @@
+; Redmi 6A, stock vendor policy 28.0 grants ioctl but lacks GED xperms.
+; PowerVR gralloc metadata: GE_ALLOC, GE_GET, GE_SET, GE_INFO.
+(allowx hal_graphics_allocator_default proc_ged (ioctl file (0x6764 0x6765 0x6766 0x6769)))
+; Buffer consumers query/update metadata and use GED log handle and query info.
+(allowx hal_graphics_composer_default proc_ged (ioctl file (0x6700 0x6701 0x6705 0x6765 0x6766 0x6769)))
+(allowx surfaceflinger proc_ged (ioctl file (0x6700 0x6701 0x6705 0x6765 0x6766 0x6769)))
+(allowx platform_app proc_ged (ioctl file (0x6704 0x6765 0x6766)))
+(allowx bootanim proc_ged (ioctl file (0x6700 0x6701 0x6704 0x6705 0x6765 0x6766 0x6769)))
+; Only observed buffer access and fence monitoring for system UI clients.
+(allowx priv_app proc_ged (ioctl file (0x6704 0x6765 0x6766)))
+(allowx system_app proc_ged (ioctl file (0x6704 0x6765 0x6766)))
+(allowx system_server proc_ged (ioctl file (0x6765 0x6766)))
+; MediaTek camera and codec buffer metadata.
+(allowx mtk_hal_camera proc_ged (ioctl file (0x6765 0x6766)))
+(allowx cameraserver proc_ged (ioctl file (0x6765 0x6766)))
+(allowx mediacodec proc_ged (ioctl file (0x6765 0x6766)))
