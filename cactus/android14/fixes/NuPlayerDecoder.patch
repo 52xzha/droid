@@ -1,0 +1,26 @@
+--- a/frameworks/av/media/libmediaplayerservice/nuplayer/NuPlayerDecoder.cpp
++++ b/frameworks/av/media/libmediaplayerservice/nuplayer/NuPlayerDecoder.cpp
+@@ -300,9 +300,21 @@
+     mComponentName.append(" decoder");
+     ALOGV("[%s] onConfigure (surface=%p)", mComponentName.c_str(), mSurface.get());
+ 
+-    mCodec = MediaCodec::CreateByType(
+-            mCodecLooper, mime.c_str(), false /* encoder */, NULL /* err */, mPid, mUid, format);
+     int32_t secure = 0;
++    format->findInt32("secure", &secure);
++    // MT6765 legacy OMX AVC stalls on regular video. Keep the DRM path intact.
++    char device[PROPERTY_VALUE_MAX] = {};
++    property_get("ro.product.device", device, "");
++    const bool cactusAvc = mIsVideoAVC && secure == 0 && !strcmp(device, "cactus")
++            && property_get_bool("debug.cactus.sw_avc", true);
++    if (cactusAvc) {
++        mCodec = MediaCodec::CreateByComponentName(
++                mCodecLooper, "c2.android.avc.decoder", nullptr, mPid, mUid);
++    }
++    if (!mCodec) {
++        mCodec = MediaCodec::CreateByType(
++                mCodecLooper, mime.c_str(), false /* encoder */, NULL /* err */, mPid, mUid, format);
++    }
+     if (format->findInt32("secure", &secure) && secure != 0) {
+         if (mCodec != NULL) {
+             mCodec->getName(&mComponentName);

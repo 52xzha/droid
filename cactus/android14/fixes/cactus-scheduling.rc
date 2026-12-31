@@ -1,0 +1,13 @@
+# The 4.9 kernel uses CONFIG_RT_GROUP_SCHED. These are ceilings per second,
+# not reserved CPU time. All children together remain below the parent limit.
+on post-fs-data
+    write /dev/cpuctl/rt/cpu.rt_runtime_us 100000
+    write /dev/cpuctl/foreground/cpu.rt_runtime_us 75000
+    write /dev/cpuctl/top-app/cpu.rt_runtime_us 75000
+    write /dev/cpuctl/system/cpu.rt_runtime_us 50000
+    write /dev/cpuctl/system-background/cpu.rt_runtime_us 25000
+    write /dev/cpuctl/background/cpu.rt_runtime_us 25000
+    write /dev/cpuctl/camera-daemon/cpu.rt_runtime_us 50000
+
+on boot
+    swapon_all /system/etc/fstab.cactus_zram

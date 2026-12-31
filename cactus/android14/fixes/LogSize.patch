@@ -1,0 +1,15 @@
+--- a/system/logging/logd/LogSize.cpp
++++ b/system/logging/logd/LogSize.cpp
+@@ -61,6 +61,12 @@
+      */
+     const auto hwType = android::base::GetProperty("ro.hardware.type", "");
+     const auto isDebuggable = android::base::GetBoolProperty("ro.debuggable", false);
++    // Keep early camera/provider diagnostics on cactus despite the low-RAM default.
++    if ((log_id == LOG_ID_MAIN || log_id == LOG_ID_SYSTEM) &&
++        android::base::GetProperty("ro.product.device", "") == "cactus") {
++        const std::string key = std::string("ro.logd.size.") + android_log_id_to_name(log_id);
++        if (auto size = GetBufferSizeProperty(key)) return *size;
++    }
+     if (hwType == "automotive" && isDebuggable) {
+         std::string buffer_name = android_log_id_to_name(log_id);
+         std::array<std::string, 4> properties = {

@@ -1,0 +1,16 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="local.cactus.parts" android:versionCode="2" android:versionName="1.1">
+    <uses-sdk android:minSdkVersion="34" android:targetSdkVersion="34"/>
+    <uses-permission android:name="android.permission.MANAGE_NETWORK_POLICY"/>
+    <uses-permission android:name="android.permission.MANAGE_APP_OPS_MODES"/>
+    <uses-permission android:name="android.permission.CHANGE_APP_IDLE_STATE"/>
+    <uses-permission android:name="android.permission.PACKAGE_USAGE_STATS"/>
+    <queries>
+        <package android:name="com.android.vending"/>
+        <package android:name="com.google.android.feedback"/>
+        <package android:name="com.google.android.googlequicksearchbox"/>
+        <package android:name="com.google.android.apps.wellbeing"/>
+    </queries>
+    <application android:allowBackup="false" android:label="Экономия ресурсов" android:theme="@android:style/Theme.Material.NoActionBar">
+        <activity android:name=".Main" android:exported="true" android:configChanges="orientation|screenSize|keyboardHidden"/>
+    </application>
+</manifest>

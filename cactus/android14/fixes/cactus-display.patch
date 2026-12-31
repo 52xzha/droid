@@ -1,0 +1,39 @@
+--- a/frameworks/native/services/surfaceflinger/CompositionEngine/src/OutputLayer.cpp
++++ b/frameworks/native/services/surfaceflinger/CompositionEngine/src/OutputLayer.cpp
+@@ -14,6 +14,7 @@
+  * limitations under the License.
+  */
+ #include <DisplayHardware/Hal.h>
++#include <android-base/properties.h>
+ #include <android-base/stringprintf.h>
+ #include <compositionengine/DisplayColorProfile.h>
+ #include <compositionengine/LayerFECompositionState.h>
+@@ -306,7 +307,13 @@
+         state.bufferTransform = static_cast<Hwc2::Transform>(
+                 calculateOutputRelativeBufferTransform(internalDisplayRotationFlags));
+ 
+-        if ((layerFEState->isSecure && !outputState.isSecure) ||
++        // MT6765's legacy MDP aborts on a quarter turn (unsupported CMDQ ioctl).
++        // Keep ordinary layers on HWC and respect protected-buffer constraints.
++        static const bool cactusGpuRotation =
++                android::base::GetProperty("ro.product.device", "") == "cactus";
++        const bool rotateOnGpu = cactusGpuRotation && !layerFEState->hasProtectedContent &&
++                (state.bufferTransform & ui::Transform::ROT_90);
++        if (rotateOnGpu || (layerFEState->isSecure && !outputState.isSecure) ||
+             (state.bufferTransform & ui::Transform::ROT_INVALID)) {
+             state.forceClientComposition = true;
+         }
+--- a/frameworks/native/services/surfaceflinger/DisplayHardware/HidlComposerHal.cpp
++++ b/frameworks/native/services/surfaceflinger/DisplayHardware/HidlComposerHal.cpp
+@@ -279,7 +279,10 @@
+ 
+ std::string HidlComposer::dumpDebugInfo() {
+     std::string info;
+-    mComposer->dumpDebugInfo([&](const auto& tmpInfo) { info = tmpInfo.c_str(); });
++    auto result = mComposer->dumpDebugInfo([&](const auto& tmpInfo) { info = tmpInfo.c_str(); });
++    if (!result.isOk()) {
++        return "HWC debug dump unavailable: " + result.description();
++    }
+ 
+     return info;
+ }

@@ -1,0 +1,17 @@
+--- a/frameworks/av/media/codec2/vndk/C2AllocatorIon.cpp
++++ b/frameworks/av/media/codec2/vndk/C2AllocatorIon.cpp
+@@ -593,6 +593,14 @@
+         return ret;
+     }
+ 
++    // MT6765 exposes special-purpose heaps unsuitable for CPU linear buffers.
++    // Only narrow the default mask, leaving explicit requests untouched.
++    static const bool cactusLegacyIon =
++            base::GetProperty("ro.product.device", "") == "cactus";
++    if (cactusLegacyIon && heapMask == ~0u) {
++        heapMask = 1u << 10;  // ION_HEAP_TYPE_MULTIMEDIA in mtk_ion.h
++    }
++
+     std::shared_ptr<C2AllocationIon> alloc
+         = std::make_shared<C2AllocationIon>(dup(mIonFd), capacity, align, heapMask, flags, getId());
+     ret = alloc->status();
