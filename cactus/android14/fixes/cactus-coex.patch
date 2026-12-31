@@ -1,0 +1,22 @@
+--- a/common/common_main/core/wmt_ic_soc.c
++++ b/common/common_main/core/wmt_ic_soc.c
+@@ -1547,8 +1547,18 @@
+ 		WMT_DBG_FUNC("init_coex ok\n");
+ 	}
+ 
++	/* cactus: retain firmware defaults when no extra COEX tuning is supplied. */
+ 	if (wmt_ic_ops_soc.icId == 0x0788 ||
+-	    wmt_ic_ops_soc.icId == 0x6765 ||
++	    (wmt_ic_ops_soc.icId == 0x6765 &&
++	       (pWmtGenConf->coex_config_bt_ctrl ||
++	        pWmtGenConf->coex_config_bt_ctrl_mode ||
++	        pWmtGenConf->coex_config_bt_ctrl_rw ||
++	        pWmtGenConf->coex_config_addjust_opp_time_ratio ||
++	        pWmtGenConf->coex_config_addjust_opp_time_ratio_bt_slot ||
++	        pWmtGenConf->coex_config_addjust_opp_time_ratio_wifi_slot ||
++	        pWmtGenConf->coex_config_addjust_ble_scan_time_ratio ||
++	        pWmtGenConf->coex_config_addjust_ble_scan_time_ratio_bt_slot ||
++	        pWmtGenConf->coex_config_addjust_ble_scan_time_ratio_wifi_slot)) ||
+ 	    wmt_ic_ops_soc.icId == 0x6768 ||
+ 	    wmt_ic_ops_soc.icId == 0x6779 ||
+ 	    wmt_ic_ops_soc.icId == 0x6785) {
